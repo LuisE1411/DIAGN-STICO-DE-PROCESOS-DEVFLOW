@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Procesos | Laboratorio DevFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://i.ibb.co/B57tGk0D/1-removebg-preview.png">
+    <style>
+        /* Variables CSS consistentes con tu sitio */
+        :root {
+            --primary: #00eaff;
+            --dark-bg: #05070a;
+            --card-bg: rgba(17, 20, 27, 0.95);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b7c3;
+            --success: #27c93f;
+            --error: #ff5f56;
+            --warning: #ffbd2e;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 30px rgba(0, 234, 255, 0.1);
+            --shadow-hover: 0 15px 40px rgba(0, 234, 255, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 234, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(0, 234, 255, 0.05) 0%, transparent 20%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        a:hover {
+            color: #ffffff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background: linear-gradient(90deg, var(--primary), #00b8cc);
+            color: var(--dark-bg);
+            border-radius: var(--border-radius);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            color: var(--dark-bg);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--dark-bg);
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid rgba(0, 234, 255, 0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .logo {
+            height: 50px;
+            width: auto;
+            transition: var(--transition);
+        }
+        
+        .logo-container:hover .logo {
+            transform: scale(1.05);
+        }
+        
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, var(--primary), #ffffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .back-link {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            background-color: rgba(0, 234, 255, 0.1);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            background-color: rgba(0, 234, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Contenido principal */
+        main {
+            flex: 1;
+        }
+        
+        .main-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--primary), #ffffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 234, 255, 0.3);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.8;
+        }
+        
+        /* Layout del diagnóstico */
+        .diagnostic-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        
+        @media (max-width: 992px) {
+            .diagnostic-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Panel del cuestionario */
+        .quiz-panel {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            border: 1px solid rgba(0, 234, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .panel-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+        
+        /* Progreso */
+        .progress-container {
+            margin-bottom: 40px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .progress-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #00b8cc);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        /* Preguntas */
+        .question-container {
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-number {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: rgba(0, 234, 255, 0.1);
+            border-radius: 20px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+        
+        /* Opciones de respuesta */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .option {
+            position: relative;
+        }
+        
+        .option input[type="radio"] {
+            display: none;
+        }
+        
+        .option label {
+            display: block;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .option label:hover {
+            background-color: rgba(0, 234, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .option input[type="radio"]:checked + label {
+            background-color: rgba(0, 234, 255, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.2);
+        }
+        
+        .option-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .option input[type="radio"]:checked + label .option-icon {
+            opacity: 1;
+        }
+        
+        /* Navegación del cuestionario */
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+        
+        .quiz-counter {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        
+        /* Panel de resultados */
+        .results-panel {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            border: 1px solid rgba(0, 234, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        
+        .results-placeholder {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px 20px;
+        }
+        
+        .results-placeholder i {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            color: var(--primary);
+            opacity: 0.5;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+        
+        .results-content {
+            display: none;
+        }
+        
+        .results-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .results-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 234, 255, 0.3);
+        }
+        
+        .diagnostic-score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 20px 0;
+            text-shadow: 0 0 20px currentColor;
+            position: relative;
+        }
+        
+        .diagnostic-score::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+        
+        /* Métricas de diagnóstico */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(0, 234, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 234, 255, 0.3);
+            box-shadow: var(--shadow);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        /* Gráfico de procesos */
+        .process-chart {
+            height: 200px;
+            margin: 40px 0;
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            border: 1px solid rgba(0, 234, 255, 0.1);
+        }
+        
+        .process-bar {
+            position: absolute;
+            bottom: 20px;
+            width: 22%;
+            border-radius: 5px 5px 0 0;
+            transition: height 1s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            background: linear-gradient(to top, var(--primary), #00b8cc);
+        }
+        
+        .process-label {
+            position: absolute;
+            bottom: 0;
+            width: 22%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding-top: 10px;
+        }
+        
+        .process-bar.excel { left: 2%; background: linear-gradient(to top, #27c93f, #1ea62e); }
+        .process-bar.billing { left: 26%; background: linear-gradient(to top, #ffbd2e, #e6a51c); }
+        .process-bar.customer { left: 50%; background: linear-gradient(to top, #ff5f56, #d94c43); }
+        .process-bar.data { left: 74%; background: linear-gradient(to top, #9d4edd, #7c3aed); }
+        
+        .process-label.excel { left: 2%; }
+        .process-label.billing { left: 26%; }
+        .process-label.customer { left: 50%; }
+        .process-label.data { left: 74%; }
+        
+        /* Análisis detallado */
+        .analysis-container {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(0, 234, 255, 0.08) 0%, rgba(5, 7, 10, 0.8) 100%);
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+        
+        .analysis-title {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .process-analysis {
+            margin-bottom: 25px;
+        }
+        
+        .process-name {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .process-score-bar {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .process-score-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            position: relative;
+        }
+        
+        .process-score-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 700;
+            color: var(--text-primary);
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+            font-size: 0.9rem;
+        }
+        
+        .process-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+        
+        /* Recomendaciones */
+        .recommendations {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: rgba(0, 234, 255, 0.05);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--warning);
+        }
+        
+        .recommendations h3 {
+            margin-bottom: 15px;
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recommendations ul {
+            list-style-type: none;
+        }
+        
+        .recommendations li {
+            margin-bottom: 12px;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.7;
+        }
+        
+        .recommendations li::before {
+            content: '▶';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        /* Panel de acciones */
+        .actions-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 200px;
+        }
+        
+        /* Modal de contacto */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(5, 7, 10, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            transform: translateY(20px);
+            transition: var(--transition);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 1;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .modal-close:hover {
+            color: var(--primary);
+            background-color: rgba(0, 234, 255, 0.1);
+        }
+        
+        .modal-title {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .modal-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(0, 234, 255, 0.1);
+            color: var(--text-secondary);
+            background-color: rgba(17, 20, 27, 0.8);
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-logo {
+            height: 40px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        
+        .footer-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .footer-subtext {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .footer-subtext i {
+            color: var(--primary);
+            margin: 0 5px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+                padding: 0 10px;
+            }
+            
+            .quiz-panel, .results-panel {
+                padding: 25px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-panel {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .modal {
+                padding: 25px;
+            }
+            
+            .footer {
+                padding: 30px 20px;
+            }
+            
+            .logo-text {
+                font-size: 1.4rem;
+            }
+            
+            .process-chart {
+                height: 150px;
+            }
+            
+            .process-label {
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        /* Mejoras visuales */
+        .glow-effect {
+            position: relative;
+        }
+        
+        .glow-effect::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--primary), transparent, var(--primary));
+            border-radius: calc(var(--border-radius) + 2px);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .glow-effect:hover::before {
+            opacity: 0.3;
+        }
+        
+        /* Indicador de selección */
+        .selected-option {
+            background-color: rgba(0, 234, 255, 0.15) !important;
+            border-color: var(--primary) !important;
+            color: var(--primary) !important;
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.2) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <a href="https://luise1411.github.io/DevFlow-web/" class="logo-container">
+                <img src="https://i.ibb.co/B57tGk0D/1-removebg-preview.png" alt="DevFlow Automation" class="logo" onerror="this.onerror=null; this.src='https://i.ibb.co/M5yCsyBx/3-removebg-preview.png';">
+                <span class="logo-text">DIAGNÓSTICO DE PROCESOS</span>
+            </a>
+            <a href="https://luise1411.github.io/DevFlow-web/" class="back-link">
+                <i class="fas fa-arrow-left"></i> Volver al Laboratorio
+            </a>
+        </header>
+
+        <!-- Contenido principal -->
+        <main>
+            <h1 class="main-title">Diagnóstico de Procesos con IA</h1>
+            <p class="subtitle">Responde 7 preguntas clave y descubre qué procesos de tu empresa son ideales para automatizar. Nuestra IA analizará tus respuestas y te dará recomendaciones personalizadas.</p>
+            
+            <div class="diagnostic-container">
+                <!-- Panel del cuestionario -->
+                <section class="quiz-panel">
+                    <h2 class="panel-title">Cuestionario de Diagnóstico</h2>
+                    <p class="panel-subtitle">Selecciona la opción que mejor describa cada situación en tu empresa</p>
+                    
+                    <!-- Progreso -->
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span class="progress-text">Progreso del diagnóstico</span>
+                            <span class="progress-text" id="progress-text">0/7</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preguntas -->
+                    <div id="question-container">
+                        <!-- Las preguntas se cargan dinámicamente aquí -->
+                    </div>
+                    
+                    <!-- Navegación -->
+                    <div class="quiz-navigation">
+                        <button id="prev-btn" class="btn btn-outline" style="display: none;">
+                            <i class="fas fa-arrow-left"></i> Anterior
+                        </button>
+                        <span class="quiz-counter" id="question-counter">Pregunta 1 de 7</span>
+                        <button id="next-btn" class="btn">
+                            Siguiente <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </section>
+                
+                <!-- Panel de resultados -->
+                <section class="results-panel">
+                    <div id="results-placeholder" class="results-placeholder">
+                        <i class="fas fa-brain"></i>
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Resultados del Diagnóstico</h3>
+                        <p>Completa el cuestionario a la izquierda para obtener un análisis detallado de los procesos automatizables en tu empresa.</p>
+                        <div style="margin-top: 30px; padding: 20px; background-color: rgba(0, 234, 255, 0.05); border-radius: var(--border-radius); border-left: 3px solid var(--primary);">
+                            <p><i class="fas fa-lightbulb" style="color: var(--warning); margin-right: 10px;"></i> <strong>Tip:</strong> Sé lo más honesto posible para obtener recomendaciones precisas.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="results-content" class="results-content">
+                        <div class="results-header">
+                            <h2 class="results-title">Tu Diagnóstico de Automatización</h2>
+                            <p style="color: var(--text-secondary);">Basado en tus respuestas al cuestionario</p>
+                            <div class="diagnostic-score" id="diagnostic-score">0%</div>
+                            <p style="font-size: 1.1rem;">Puntuación de automatización</p>
+                        </div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-label">Proceso Principal</div>
+                                <div class="metric-value" id="main-process">-</div>
+                                <div style="color: var(--primary); font-size: 0.9rem;">Recomendado</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Potencial de Ahorro</div>
+                                <div class="metric-value" id="saving-potential">-</div>
+                                <div style="color: var(--success); font-size: 0.9rem;">Estimado</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">Complejidad</div>
+                                <div class="metric-value" id="complexity">-</div>
+                                <div style="color: var(--warning); font-size: 0.9rem;">Implementación</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-label">ROI Estimado</div>
+                                <div class="metric-value" id="estimated-roi">-</div>
+                                <div style="color: var(--text-secondary); font-size: 0.9rem;">Retorno anual</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Gráfico de procesos -->
+                        <div class="process-chart">
+                            <div class="process-bar excel" id="excel-bar" style="height: 0;"></div>
+                            <div class="process-bar billing" id="billing-bar" style="height: 0;"></div>
+                            <div class="process-bar customer" id="customer-bar" style="height: 0;"></div>
+                            <div class="process-bar data" id="data-bar" style="height: 0;"></div>
+                            
+                            <div class="process-label excel">Excel/Reportes</div>
+                            <div class="process-label billing">Facturación</div>
+                            <div class="process-label customer">Atención</div>
+                            <div class="process-label data">Datos</div>
+                        </div>
+                        
+                        <!-- Análisis detallado -->
+                        <div class="analysis-container">
+                            <h3 class="analysis-title">
+                                <i class="fas fa-chart-bar"></i> Análisis por Tipo de Proceso
+                            </h3>
+                            
+                            <div id="process-analysis">
+                                <!-- Análisis dinámico -->
+                            </div>
+                        </div>
+                        
+                        <!-- Recomendaciones -->
+                        <div class="recommendations">
+                            <h3><i class="fas fa-lightbulb"></i> Recomendaciones Estratégicas</h3>
+                            <ul id="recommendations-list">
+                                <li>Iniciar con un proyecto piloto de automatización</li>
+                                <li>Capacitar al equipo en herramientas básicas</li>
+                                <li>Establecer métricas de éxito claras</li>
+                                <li>Considerar integración con sistemas existentes</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Acciones -->
+                        <div class="actions-panel">
+                            <button id="share-btn" class="btn btn-outline action-btn glow-effect">
+                                <i class="fas fa-share-alt"></i> Compartir
+                            </button>
+                            <button id="contact-btn" class="btn action-btn glow-effect">
+                                <i class="fas fa-calendar-check"></i> Asesoría Personalizada
+                            </button>
+                            <button id="restart-btn" class="btn btn-outline action-btn">
+                                <i class="fas fa-redo"></i> Reiniciar Diagnóstico
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <img src="https://i.ibb.co/B57tGk0D/1-removebg-preview.png" alt="DevFlow" class="footer-logo" onerror="this.onerror=null; this.style.display='none';">
+            <p class="footer-text">© 2025 DEVFLOW COMPANY | HIGH-PERFORMANCE AUTOMATION SYSTEMS</p>
+            <p class="footer-subtext">Diseñado y desarrollado con <i class="fas fa-bolt"></i> en México.</p>
+            <p class="footer-subtext" style="margin-top: 15px; font-size: 0.85rem;">
+                Este diagnóstico es una herramienta informativa. Para un análisis detallado de tus procesos, 
+                contacta a uno de nuestros especialistas en automatización.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Modal de contacto -->
+    <div id="contact-modal" class="modal-overlay">
+        <div class="modal">
+            <button class="modal-close" id="close-modal">&times;</button>
+            <h2 class="modal-title">Asesoría Personalizada</h2>
+            <p class="modal-subtitle">Un especialista analizará tu diagnóstico y diseñará un plan de automatización personalizado para tu empresa.</p>
+            
+            <form id="contact-form">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Nombre completo *</label>
+                    <input type="text" id="contact-name" required style="width: 100%; padding: 14px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(0,234,255,0.2); border-radius: var(--border-radius); color: var(--text-primary); font-size: 1rem;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Email *</label>
+                    <input type="email" id="contact-email" required style="width: 100%; padding: 14px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(0,234,255,0.2); border-radius: var(--border-radius); color: var(--text-primary); font-size: 1rem;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Teléfono</label>
+                    <input type="tel" id="contact-phone" style="width: 100%; padding: 14px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(0,234,255,0.2); border-radius: var(--border-radius); color: var(--text-primary); font-size: 1rem;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Empresa</label>
+                    <input type="text" id="contact-company" style="width: 100%; padding: 14px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(0,234,255,0.2); border-radius: var(--border-radius); color: var(--text-primary); font-size: 1rem;">
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary);">Mensaje *</label>
+                    <textarea id="contact-message" rows="4" required style="width: 100%; padding: 14px; background-color: rgba(255,255,255,0.05); border: 1px solid rgba(0,234,255,0.2); border-radius: var(--border-radius); color: var(--text-primary); resize: vertical; font-size: 1rem;"></textarea>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%; padding: 16px; font-size: 1.1rem;">Solicitar Asesoría Gratuita</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbyZuLEP523eSBkJfBzmoskKka4tJze8VESEpUk4v50_sfXEcTCKOp0D2GQbkcVQsGM/exec';
+        
+        // Elementos del DOM
+        const quizPanel = document.querySelector('.quiz-panel');
+        const resultsPlaceholder = document.getElementById('results-placeholder');
+        const resultsContent = document.getElementById('results-content');
+        const questionContainer = document.getElementById('question-container');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionCounter = document.getElementById('question-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const contactModal = document.getElementById('contact-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const contactForm = document.getElementById('contact-form');
+        const contactBtn = document.getElementById('contact-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        // Elementos de resultados
+        const diagnosticScore = document.getElementById('diagnostic-score');
+        const mainProcess = document.getElementById('main-process');
+        const savingPotential = document.getElementById('saving-potential');
+        const complexity = document.getElementById('complexity');
+        const estimatedRoi = document.getElementById('estimated-roi');
+        const excelBar = document.getElementById('excel-bar');
+        const billingBar = document.getElementById('billing-bar');
+        const customerBar = document.getElementById('customer-bar');
+        const dataBar = document.getElementById('data-bar');
+        const processAnalysis = document.getElementById('process-analysis');
+        const recommendationsList = document.getElementById('recommendations-list');
+        
+        // Variables del cuestionario
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let processScores = {
+            excel: 0,
+            billing: 0,
+            customer: 0,
+            data: 0
+        };
+        
+        // Preguntas del diagnóstico
+        const questions = [
+            {
+                id: 1,
+                text: "¿Cuánto tiempo dedican tus empleados a tareas repetitivas como copiar y pegar datos entre sistemas?",
+                options: [
+                    { text: "Menos de 2 horas diarias", value: "low", scores: { excel: 1, billing: 1, customer: 0, data: 0 } },
+                    { text: "Entre 2 y 4 horas diarias", value: "medium", scores: { excel: 2, billing: 2, customer: 1, data: 1 } },
+                    { text: "Más de 4 horas diarias", value: "high", scores: { excel: 3, billing: 3, customer: 2, data: 2 } },
+                    { text: "No estoy seguro, pero es significativo", value: "unsure", scores: { excel: 2, billing: 2, customer: 1, data: 1 } }
+                ]
+            },
+            {
+                id: 2,
+                text: "¿Cómo manejas actualmente la generación de reportes y análisis de datos?",
+                options: [
+                    { text: "Manual en Excel con fórmulas básicas", value: "excel_basic", scores: { excel: 3, billing: 1, customer: 0, data: 2 } },
+                    { text: "Sistemas separados sin integración", value: "separated", scores: { excel: 2, billing: 2, customer: 1, data: 2 } },
+                    { text: "Automatizado parcialmente", value: "partial", scores: { excel: 1, billing: 1, customer: 1, data: 1 } },
+                    { text: "No generamos reportes regularmente", value: "none", scores: { excel: 0, billing: 0, customer: 0, data: 0 } }
+                ]
+            },
+            {
+                id: 3,
+                text: "¿Cuál es el proceso de facturación y seguimiento de pagos en tu empresa?",
+                options: [
+                    { text: "Totalmente manual con Excel/Word", value: "manual", scores: { excel: 2, billing: 3, customer: 1, data: 1 } },
+                    { text: "Software básico sin automatización", value: "basic_software", scores: { excel: 1, billing: 2, customer: 1, data: 1 } },
+                    { text: "Sistema integrado pero con procesos manuales", value: "integrated_manual", scores: { excel: 1, billing: 1, customer: 1, data: 1 } },
+                    { text: "Ya tenemos facturación electrónica automática", value: "automated", scores: { excel: 0, billing: 0, customer: 0, data: 0 } }
+                ]
+            },
+            {
+                id: 4,
+                text: "¿Cómo gestionas la comunicación con clientes (consultas, quejas, seguimiento)?",
+                options: [
+                    { text: "Email manual y llamadas telefónicas", value: "manual_comms", scores: { excel: 1, billing: 1, customer: 3, data: 1 } },
+                    { text: "Sistema de tickets básico", value: "basic_tickets", scores: { excel: 1, billing: 1, customer: 2, data: 1 } },
+                    { text: "Chatbot o respuestas automáticas parciales", value: "partial_auto", scores: { excel: 1, billing: 1, customer: 1, data: 1 } },
+                    { text: "Plataforma integrada de atención al cliente", value: "integrated", scores: { excel: 0, billing: 0, customer: 0, data: 0 } }
+                ]
+            },
+            {
+                id: 5,
+                text: "¿Qué tan frecuentes son los errores humanos en tus procesos actuales?",
+                options: [
+                    { text: "Muy frecuentes, afectan la productividad", value: "very_frequent", scores: { excel: 3, billing: 3, customer: 3, data: 3 } },
+                    { text: "Ocasionales, pero manejables", value: "occasional", scores: { excel: 2, billing: 2, customer: 2, data: 2 } },
+                    { text: "Raros, tenemos controles establecidos", value: "rare", scores: { excel: 1, billing: 1, customer: 1, data: 1 } },
+                    { text: "Prácticamente inexistentes", value: "none", scores: { excel: 0, billing: 0, customer: 0, data: 0 } }
+                ]
+            },
+            {
+                id: 6,
+                text: "¿Cómo es el flujo de información entre departamentos en tu empresa?",
+                options: [
+                    { text: "Archivos compartidos por email", value: "email_files", scores: { excel: 3, billing: 2, customer: 2, data: 3 } },
+                    { text: "Plataformas en la nube (Google Drive, Dropbox)", value: "cloud", scores: { excel: 2, billing: 2, customer: 2, data: 2 } },
+                    { text: "Sistema ERP o CRM centralizado", value: "erp_crm", scores: { excel: 1, billing: 1, customer: 1, data: 1 } },
+                    { text: "Integración completa entre sistemas", value: "full_integration", scores: { excel: 0, billing: 0, customer: 0, data: 0 } }
+                ]
+            },
+            {
+                id: 7,
+                text: "¿Qué presupuesto considerarías para mejorar la eficiencia operativa?",
+                options: [
+                    { text: "Menos de $20,000 MXN", value: "low_budget", scores: { excel: 2, billing: 1, customer: 1, data: 1 } },
+                    { text: "$20,000 - $50,000 MXN", value: "medium_budget", scores: { excel: 2, billing: 2, customer: 2, data: 2 } },
+                    { text: "$50,000 - $100,000 MXN", value: "high_budget", scores: { excel: 2, billing: 3, customer: 3, data: 3 } },
+                    { text: "Más de $100,000 MXN", value: "enterprise", scores: { excel: 1, billing: 2, customer: 2, data: 3 } }
+                ]
+            }
+        ];
+        
+        // Funciones de utilidad
+        function showNotification(message, type) {
+            // Crear notificación
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: ${getComputedStyle(document.documentElement).getPropertyValue('--border-radius')};
+                color: white;
+                font-weight: 600;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                max-width: 400px;
+            `;
+            
+            // Color según tipo
+            if (type === 'success') {
+                notification.style.backgroundColor = 'var(--success)';
+                notification.style.borderLeft = '4px solid #1ea62e';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = 'var(--error)';
+                notification.style.borderLeft = '4px solid #d94c43';
+            } else {
+                notification.style.backgroundColor = 'var(--primary)';
+                notification.style.borderLeft = '4px solid #00b8cc';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Remover después de 5 segundos
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 5000);
+            
+            // Añadir animaciones CSS si no existen
+            if (!document.querySelector('#notification-animations')) {
+                const style = document.createElement('style');
+                style.id = 'notification-animations';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        function loadQuestion(questionIndex) {
+            const question = questions[questionIndex];
+            
+            // Actualizar contador
+            questionCounter.textContent = `Pregunta ${questionIndex + 1} de ${questions.length}`;
+            
+            // Actualizar progreso
+            const progressPercentage = ((questionIndex + 1) / questions.length) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${questionIndex + 1}/${questions.length}`;
+            
+            // Mostrar/ocultar botones
+            prevBtn.style.display = questionIndex === 0 ? 'none' : 'inline-block';
+            nextBtn.textContent = questionIndex === questions.length - 1 ? 'Ver Resultados' : 'Siguiente';
+            nextBtn.innerHTML = questionIndex === questions.length - 1 ? 
+                'Ver Resultados <i class="fas fa-chart-line"></i>' : 
+                'Siguiente <i class="fas fa-arrow-right"></i>';
+            
+            // Crear HTML de la pregunta
+            let html = `
+                <div class="question-container ${questionIndex === currentQuestion ? 'active' : ''}">
+                    <div class="question-number">PREGUNTA ${question.id}</div>
+                    <h3 class="question-text">${question.text}</h3>
+                    <div class="options-container">
+            `;
+            
+            // Añadir opciones
+            question.options.forEach((option, index) => {
+                const isChecked = userAnswers[questionIndex] === index;
+                html += `
+                    <div class="option">
+                        <input type="radio" id="q${question.id}_option${index}" name="question${question.id}" value="${index}" ${isChecked ? 'checked' : ''}>
+                        <label for="q${question.id}_option${index}">
+                            ${option.text}
+                            <span class="option-icon"><i class="fas fa-check-circle"></i></span>
+                        </label>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            questionContainer.innerHTML = html;
+            
+            // Añadir event listeners a las opciones
+            document.querySelectorAll('.option input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const optionIndex = parseInt(this.value);
+                    userAnswers[questionIndex] = optionIndex;
+                    
+                    // Marcar visualmente la opción seleccionada
+                    document.querySelectorAll('.option label').forEach(label => {
+                        label.classList.remove('selected-option');
+                    });
+                    this.nextElementSibling.classList.add('selected-option');
+                    
+                    // Habilitar siguiente si es la última pregunta
+                    if (questionIndex === questions.length - 1) {
+                        nextBtn.disabled = false;
+                    }
+                });
+            });
+            
+            // Marcar la opción previamente seleccionada
+            if (userAnswers[questionIndex] !== undefined) {
+                const selectedRadio = document.getElementById(`q${question.id}_option${userAnswers[questionIndex]}`);
+                if (selectedRadio) {
+                    selectedRadio.checked = true;
+                    selectedRadio.nextElementSibling.classList.add('selected-option');
+                }
+            }
+        }
+        
+        function calculateResults() {
+            // Reiniciar puntuaciones
+            processScores = {
+                excel: 0,
+                billing: 0,
+                customer: 0,
+                data: 0
+            };
+            
+            // Calcular puntuaciones basadas en respuestas
+            userAnswers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== undefined) {
+                    const question = questions[questionIndex];
+                    const selectedOption = question.options[answerIndex];
+                    
+                    // Sumar puntuaciones
+                    for (const process in selectedOption.scores) {
+                        processScores[process] += selectedOption.scores[process];
+                    }
+                }
+            });
+            
+            // Calcular puntuación total
+            let totalScore = 0;
+            let maxPossibleScore = 0;
+            
+            for (const process in processScores) {
+                totalScore += processScores[process];
+                // Cada pregunta puede dar hasta 3 puntos por proceso, 7 preguntas
+                maxPossibleScore += 3 * 7;
+            }
+            
+            const overallScore = maxPossibleScore > 0 ? (totalScore / maxPossibleScore) * 100 : 0;
+            
+            // Determinar proceso principal
+            let mainProcessType = '';
+            let highestScore = 0;
+            
+            for (const process in processScores) {
+                if (processScores[process] > highestScore) {
+                    highestScore = processScores[process];
+                    mainProcessType = process;
+                }
+            }
+            
+            // Mapear nombres de procesos
+            const processNames = {
+                excel: 'Excel/Reportes',
+                billing: 'Facturación',
+                customer: 'Atención al Cliente',
+                data: 'Procesamiento de Datos'
+            };
+            
+            // Calcular métricas adicionales
+            const savingPotentialValue = calculateSavingPotential(processScores);
+            const complexityValue = calculateComplexity(processScores);
+            const estimatedRoiValue = calculateEstimatedROI(processScores, overallScore);
+            
+            return {
+                overallScore: Math.round(overallScore),
+                mainProcess: processNames[mainProcessType] || 'No determinado',
+                savingPotential: savingPotentialValue,
+                complexity: complexityValue,
+                estimatedRoi: estimatedRoiValue,
+                processScores: { ...processScores }
+            };
+        }
+        
+        function calculateSavingPotential(scores) {
+            const total = scores.excel + scores.billing + scores.customer + scores.data;
+            const max = 84; // 7 preguntas * 3 puntos máximo * 4 procesos
+            
+            const percentage = (total / max) * 100;
+            
+            if (percentage >= 75) return 'Alto (>70%)';
+            if (percentage >= 50) return 'Medio (40-70%)';
+            if (percentage >= 25) return 'Moderado (20-40%)';
+            return 'Bajo (<20%)';
+        }
+        
+        function calculateComplexity(scores) {
+            const total = scores.excel + scores.billing + scores.customer + scores.data;
+            
+            if (total >= 60) return 'Baja';
+            if (total >= 40) return 'Media';
+            if (total >= 20) return 'Alta';
+            return 'Muy Alta';
+        }
+        
+        function calculateEstimatedROI(scores, overallScore) {
+            // ROI estimado basado en puntuación general
+            if (overallScore >= 75) return '200-300%';
+            if (overallScore >= 50) return '150-250%';
+            if (overallScore >= 25) return '100-200%';
+            return '50-150%';
+        }
+        
+        function updateResultsUI(results) {
+            // Actualizar puntuación principal
+            diagnosticScore.textContent = `${results.overallScore}%`;
+            
+            // Color de la puntuación
+            if (results.overallScore >= 75) {
+                diagnosticScore.style.color = 'var(--success)';
+            } else if (results.overallScore >= 50) {
+                diagnosticScore.style.color = 'var(--warning)';
+            } else {
+                diagnosticScore.style.color = 'var(--error)';
+            }
+            
+            // Actualizar métricas
+            mainProcess.textContent = results.mainProcess;
+            savingPotential.textContent = results.savingPotential;
+            complexity.textContent = results.complexity;
+            estimatedRoi.textContent = results.estimatedRoi;
+            
+            // Actualizar gráfico de barras
+            const maxScore = Math.max(...Object.values(results.processScores));
+            
+            setTimeout(() => {
+                excelBar.style.height = `${(results.processScores.excel / maxScore) * 100}%`;
+                billingBar.style.height = `${(results.processScores.billing / maxScore) * 100}%`;
+                customerBar.style.height = `${(results.processScores.customer / maxScore) * 100}%`;
+                dataBar.style.height = `${(results.processScores.data / maxScore) * 100}%`;
+            }, 300);
+            
+            // Actualizar análisis de procesos
+            updateProcessAnalysis(results.processScores);
+            
+            // Actualizar recomendaciones
+            updateRecommendations(results);
+        }
+        
+        function updateProcessAnalysis(scores) {
+            const processData = {
+                excel: {
+                    name: 'Excel/Reportes',
+                    description: 'Automatización de reportes, dashboards, consolidación de datos y generación de documentos recurrentes.',
+                    icon: 'fas fa-file-excel',
+                    color: '#27c93f'
+                },
+                billing: {
+                    name: 'Facturación',
+                    description: 'Sistemas de facturación automática, seguimiento de pagos, conciliación bancaria y emisión de CFDI.',
+                    icon: 'fas fa-file-invoice-dollar',
+                    color: '#ffbd2e'
+                },
+                customer: {
+                    name: 'Atención al Cliente',
+                    description: 'Chatbots, respuestas automáticas, gestión de tickets, seguimiento de casos y CRM automatizado.',
+                    icon: 'fas fa-headset',
+                    color: '#ff5f56'
+                },
+                data: {
+                    name: 'Procesamiento de Datos',
+                    description: 'ETL (Extract, Transform, Load), limpieza de datos, análisis predictivo y generación de insights automáticos.',
+                    icon: 'fas fa-database',
+                    color: '#9d4edd'
+                }
+            };
+            
+            let html = '';
+            
+            // Ordenar procesos por puntuación
+            const sortedProcesses = Object.entries(scores)
+                .sort(([, scoreA], [, scoreB]) => scoreB - scoreA);
+            
+            sortedProcesses.forEach(([process, score]) => {
+                const maxPossible = 21; // 7 preguntas * 3 puntos máximo
+                const percentage = (score / maxPossible) * 100;
+                const data = processData[process];
+                
+                html += `
+                    <div class="process-analysis">
+                        <h4 class="process-name">
+                            <i class="${data.icon}" style="color: ${data.color};"></i>
+                            ${data.name} - ${Math.round(percentage)}% de prioridad
+                        </h4>
+                        <div class="process-score-bar">
+                            <div class="process-score-fill" style="width: ${percentage}%; background: linear-gradient(90deg, ${data.color}, ${data.color}99);"></div>
+                            <span class="process-score-text">${score}/${maxPossible} puntos</span>
+                        </div>
+                        <p class="process-description">${data.description}</p>
+                    </div>
+                `;
+            });
+            
+            processAnalysis.innerHTML = html;
+            
+            // Animar barras después de un delay
+            setTimeout(() => {
+                document.querySelectorAll('.process-score-fill').forEach(bar => {
+                    const currentWidth = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = currentWidth;
+                    }, 100);
+                });
+            }, 500);
+        }
+        
+        function updateRecommendations(results) {
+            recommendationsList.innerHTML = '';
+            
+            let recommendations = [];
+            
+            // Recomendaciones basadas en puntuación general
+            if (results.overallScore >= 75) {
+                recommendations = [
+                    'Implementar un proyecto piloto de automatización en 4-6 semanas',
+                    'Capacitar al equipo en herramientas de automatización como Power Automate o Zapier',
+                    'Establecer KPIs claros para medir el impacto de la automatización',
+                    'Considerar la integración con sistemas ERP/CRM existentes',
+                    'Explorar automatización avanzada con RPA para procesos complejos'
+                ];
+            } else if (results.overallScore >= 50) {
+                recommendations = [
+                    'Comenzar con procesos de bajo riesgo y alto retorno',
+                    'Documentar procesos actuales para identificar áreas de mejora',
+                    'Capacitar al equipo en conceptos básicos de automatización',
+                    'Considerar soluciones SaaS para procesos específicos',
+                    'Establecer un comité de transformación digital'
+                ];
+            } else if (results.overallScore >= 25) {
+                recommendations = [
+                    'Realizar un análisis detallado de procesos con un especialista',
+                    'Comenzar con automatización de reportes en Excel/Google Sheets',
+                    'Capacitar al personal en herramientas de productividad',
+                    'Considerar optimización manual antes de automatización completa',
+                    'Establecer un roadmap de transformación digital a 12 meses'
+                ];
+            } else {
+                recommendations = [
+                    'Realizar diagnóstico detallado con consultor especializado',
+                    'Focalizar en optimización de procesos manuales primero',
+                    'Capacitar al equipo en mejores prácticas de gestión',
+                    'Considerar digitalización básica antes de automatización',
+                    'Establecer metas realistas de transformación digital'
+                ];
+            }
+            
+            // Añadir recomendaciones específicas por proceso principal
+            const mainProcessLower = results.mainProcess.toLowerCase();
+            if (mainProcessLower.includes('excel')) {
+                recommendations.push('Implementar macros y scripts para automatizar reportes recurrentes');
+                recommendations.push('Considerar migración a Power BI para dashboards automatizados');
+            } else if (mainProcessLower.includes('facturación')) {
+                recommendations.push('Automatizar emisión de CFDI y envío automático a clientes');
+                recommendations.push('Implementar conciliación bancaria automática');
+            } else if (mainProcessLower.includes('atención')) {
+                recommendations.push('Configurar chatbot para preguntas frecuentes 24/7');
+                recommendations.push('Automatizar respuestas de email con plantillas inteligentes');
+            } else if (mainProcessLower.includes('datos')) {
+                recommendations.push('Implementar pipelines ETL para procesamiento automático de datos');
+                recommendations.push('Automatizar generación de insights con machine learning básico');
+            }
+            
+            // Añadir recomendaciones a la lista
+            recommendations.forEach(recommendation => {
+                const li = document.createElement('li');
+                li.textContent = recommendation;
+                recommendationsList.appendChild(li);
+            });
+        }
+        
+        function showResults() {
+            const results = calculateResults();
+            
+            // Mostrar panel de resultados
+            resultsPlaceholder.style.display = 'none';
+            resultsContent.style.display = 'block';
+            resultsContent.classList.add('fade-in');
+            
+            // Actualizar UI con resultados
+            updateResultsUI(results);
+            
+            // Scroll suave a resultados
+            setTimeout(() => {
+                resultsContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+            
+            // Guardar resultados en Google Sheets
+            saveDiagnosticData(results);
+            
+            showNotification('¡Diagnóstico completado! Revisa tus resultados y recomendaciones.', 'success');
+        }
+        
+        async function saveDiagnosticData(results) {
+            const diagnosticData = {
+                tool: 'Diagnóstico de Procesos',
+                timestamp: new Date().toISOString(),
+                action: 'diagnostic_completed',
+                userAnswers: userAnswers,
+                results: results,
+                processScores: processScores
+            };
+            
+            try {
+                // Enviar datos a Google Sheets
+                await fetch(googleScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(diagnosticData)
+                });
+                console.log('Diagnóstico guardado exitosamente en Google Sheets');
+            } catch (error) {
+                console.error('Error al guardar diagnóstico:', error);
+            }
+        }
+        
+        function shareResults() {
+            const results = calculateResults();
+            
+            const message = `🧠 ¡Completé el Diagnóstico de Procesos con DevFlow!
+
+📊 Mi puntuación de automatización: ${results.overallScore}%
+🎯 Proceso principal recomendado: ${results.mainProcess}
+💰 Potencial de ahorro: ${results.savingPotential}
+⚡ Complejidad de implementación: ${results.complexity}
+📈 ROI estimado: ${results.estimatedRoi}
+
+🔗 Realiza tu propio diagnóstico: ${window.location.href}
+
+#Automatización #Diagnóstico #DevFlow #TransformaciónDigital`;
+            
+            // Intentar compartir con Web Share API
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mi Diagnóstico de Automatización - DevFlow',
+                    text: message,
+                    url: window.location.href
+                }).then(() => {
+                    showNotification('¡Diagnóstico compartido exitosamente!', 'success');
+                }).catch(err => {
+                    console.log('Error al compartir:', err);
+                    copyToClipboard(message);
+                });
+            } else {
+                // Fallback: copiar al portapapeles
+                copyToClipboard(message);
+            }
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('¡Resultados copiados al portapapeles! Puedes pegarlos en WhatsApp, email, etc.', 'success');
+            }).catch(err => {
+                console.error('Error al copiar:', err);
+                showNotification('Error al copiar resultados. Intenta manualmente.', 'error');
+            });
+        }
+        
+        function openContactModal() {
+            const results = calculateResults();
+            
+            // Pre-llenar el mensaje con los resultados
+            const resultsText = `Hola DevFlow,
+
+He completado el diagnóstico de procesos y estos son mis resultados:
+
+📊 PUNTUACIÓN DE AUTOMATIZACIÓN: ${results.overallScore}%
+🎯 PROCESO PRINCIPAL RECOMENDADO: ${results.mainProcess}
+💰 POTENCIAL DE AHORRO: ${results.savingPotential}
+⚡ COMPLEJIDAD: ${results.complexity}
+📈 ROI ESTIMADO: ${results.estimatedRoi}
+
+Me gustaría agendar una consulta para discutir cómo implementar las recomendaciones del diagnóstico en mi empresa.`;
+            
+            document.getElementById('contact-message').value = resultsText;
+            contactModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Auto-focus en el primer campo
+            setTimeout(() => {
+                document.getElementById('contact-name').focus();
+            }, 300);
+        }
+        
+        function closeContactModal() {
+            contactModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        async function submitContactForm(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const phone = document.getElementById('contact-phone').value.trim();
+            const company = document.getElementById('contact-company').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+            
+            if (!name || !email || !message) {
+                showNotification('Por favor, completa todos los campos obligatorios (*)', 'error');
+                return;
+            }
+            
+            // Validar email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showNotification('Por favor, ingresa un email válido.', 'error');
+                return;
+            }
+            
+            const formData = {
+                name,
+                email,
+                phone,
+                company,
+                message,
+                source: 'Diagnóstico de Procesos',
+                timestamp: new Date().toISOString(),
+                pageUrl: window.location.href
+            };
+            
+            try {
+                // Mostrar indicador de carga
+                const submitBtn = contactForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+                submitBtn.disabled = true;
+                
+                // Enviar datos a Google Apps Script
+                await fetch(googleScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                // Restaurar botón
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                
+                showNotification('¡Gracias por contactarnos! Un especialista se pondrá en contacto contigo en menos de 24 horas.', 'success');
+                contactForm.reset();
+                closeContactModal();
+                
+            } catch (error) {
+                console.error('Error al enviar el formulario:', error);
+                showNotification('Hubo un error al enviar tu mensaje. Por favor, intenta nuevamente o contáctanos directamente por email.', 'error');
+                
+                // Restaurar botón en caso de error
+                const submitBtn = contactForm.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = 'Solicitar Asesoría Gratuita';
+                submitBtn.disabled = false;
+            }
+        }
+        
+        function restartDiagnostic() {
+            // Reiniciar variables
+            currentQuestion = 0;
+            userAnswers = [];
+            processScores = {
+                excel: 0,
+                billing: 0,
+                customer: 0,
+                data: 0
+            };
+            
+            // Ocultar resultados
+            resultsPlaceholder.style.display = 'flex';
+            resultsContent.style.display = 'none';
+            
+            // Cargar primera pregunta
+            loadQuestion(0);
+            
+            // Scroll al inicio
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            showNotification('Diagnóstico reiniciado. ¡Responde las preguntas nuevamente!', 'info');
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar primera pregunta
+            loadQuestion(0);
+            
+            // Event listeners
+            prevBtn.addEventListener('click', function() {
+                if (currentQuestion > 0) {
+                    currentQuestion--;
+                    loadQuestion(currentQuestion);
+                }
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                // Verificar si hay respuesta seleccionada
+                if (userAnswers[currentQuestion] === undefined && currentQuestion < questions.length - 1) {
+                    showNotification('Por favor, selecciona una opción antes de continuar.', 'error');
+                    return;
+                }
+                
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    loadQuestion(currentQuestion);
+                } else {
+                    // Verificar si la última pregunta está respondida
+                    if (userAnswers[currentQuestion] === undefined) {
+                        showNotification('Por favor, selecciona una opción antes de ver los resultados.', 'error');
+                        return;
+                    }
+                    showResults();
+                }
+            });
+            
+            shareBtn.addEventListener('click', shareResults);
+            contactBtn.addEventListener('click', openContactModal);
+            closeModalBtn.addEventListener('click', closeContactModal);
+            restartBtn.addEventListener('click', restartDiagnostic);
+            contactForm.addEventListener('submit', submitContactForm);
+            
+            // Cerrar modal al hacer clic fuera
+            contactModal.addEventListener('click', function(e) {
+                if (e.target === contactModal) {
+                    closeContactModal();
+                }
+            });
+            
+            // Cerrar modal con Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && contactModal.classList.contains('active')) {
+                    closeContactModal();
+                }
+            });
+            
+            // Verificar carga de logo
+            setTimeout(() => {
+                const logo = document.querySelector('.logo');
+                if (logo && logo.naturalWidth === 0) {
+                    logo.src = 'https://i.ibb.co/M5yCsyBx/3-removebg-preview.png';
+                }
+            }, 1000);
+            
+            // Guardar uso inicial en Google Sheets
+            saveDiagnosticData({ 
+                action: 'tool_opened',
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent
+            });
+            
+            // Añadir efecto de carga inicial
+            setTimeout(() => {
+                document.body.style.opacity = 1;
+                document.body.style.transition = 'opacity 0.5s ease';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
